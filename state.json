@@ -1,12 +1,12 @@
 {
- "mode": "pending",
- "since": "2026-12-16T07:15:00+00:00",
- "sent_hi": 3693.44414,
- "sent_lo": 3676.06514,
+ "mode": "short",
+ "since": "2026-12-16T08:15:00+00:00",
+ "sent_hi": null,
+ "sent_lo": null,
  "used_hi": null,
- "used_lo": null,
- "side": null,
- "entry": null,
- "sl": null,
- "tp": null
+ "used_lo": 3676.06514,
+ "side": "SELL",
+ "entry": 3676.06514,
+ "sl": 3696.06514,
+ "tp": 3616.06514
 }
