@@ -7,7 +7,7 @@ SYMBOL = "XAU/USD"
 N = 3                                   # fractal: 3 candle kiri & kanan
 TF = int(os.getenv("TF_MIN") or "15")     # timeframe dalam menit (5 atau 15)
 SL = float(os.getenv("SL_USD") or "20")   # 20,00 poin = 200 pips
-TP = float(os.getenv("TP_USD") or "60")   # 60,00 poin = 600 pips
+TP = float(os.getenv("TP_USD") or "50")   # 50,00 poin = 500 pips
 TZ_H = int(os.getenv("TZ_OFFSET") or "7") # WIB
 STATE_FILE = "state.json"
 
