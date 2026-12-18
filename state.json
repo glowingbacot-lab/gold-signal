@@ -1,12 +1,12 @@
 {
- "mode": "long",
- "since": "2026-12-18T12:00:00+00:00",
- "sent_hi": null,
+ "mode": "pending",
+ "since": "2026-12-18T13:30:00+00:00",
+ "sent_hi": 3660.2115,
  "sent_lo": null,
  "used_hi": 3655.79163,
  "used_lo": 3676.06514,
- "side": "BUY",
- "entry": 3655.79163,
- "sl": 3635.79163,
- "tp": 3705.79163
+ "side": null,
+ "entry": null,
+ "sl": null,
+ "tp": null
 }
