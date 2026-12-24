@@ -1,4 +1,4 @@
-"""Bot sinyal XAUUSD: swing breakout (fractal 3), default M15, SL 20,00 / TP 60,00 poin (200/600 pips).
+"""Bot sinyal XAUUSD: swing breakout (fractal 3), default M15, SL 20,00 / TP 50,00 poin (200/500 pips).
 Mengirim level Buy Stop / Sell Stop ke Telegram. Tidak membuka order otomatis."""
 import os, json, requests
 from datetime import datetime, timedelta, timezone
@@ -8,7 +8,7 @@ N = 3                                   # fractal: 3 candle kiri & kanan
 TF = int(os.getenv("TF_MIN") or "15")     # timeframe dalam menit (5 atau 15)
 SL = float(os.getenv("SL_USD") or "20")   # 20,00 poin = 200 pips
 TP = float(os.getenv("TP_USD") or "50")   # 50,00 poin = 500 pips
-TZ_H = int(os.getenv("TZ_OFFSET") or "7") # WIB
+TZ_H = int(os.getenv("TZ_OFFSET") or "8") # 7 = WIB, 8 = WITA, 9 = WIT
 STATE_FILE = "state.json"
 
 def fmt(x):
@@ -29,8 +29,36 @@ def last_swings(c):
     return hi, lo
 
 def new_state():
-    return dict(mode="idle", since=None, sent_hi=None, sent_lo=None,
+    return dict(log=[], recap_month=None, mode="idle", since=None, sent_hi=None, sent_lo=None,
                 used_hi=None, used_lo=None, side=None, entry=None, sl=None, tp=None)
+
+
+def month_of(iso):
+    return (datetime.fromisoformat(iso) + timedelta(hours=TZ_H)).strftime("%Y-%m")
+
+def ribu(n):
+    return f"{n:+,}".replace(",", ".")
+
+def recap_text(log, month, title):
+    rows = [x for x in log if month is None or month_of(x["t"]) == month]
+    n = len(rows)
+    if n == 0:
+        return f"📈 REKAP {title}: belum ada trade."
+    tp = sum(1 for x in rows if x["res"] == "TP"); sl = n - tp
+    pips = sum(x["pips"] for x in rows)
+    gw = sum(x["pips"] for x in rows if x["pips"] > 0)
+    gl = -sum(x["pips"] for x in rows if x["pips"] < 0)
+    pf = f"{gw/gl:.2f}".replace(".", ",") if gl else "-"
+    cur = worst = 0
+    for x in rows:
+        cur = cur + 1 if x["res"] == "SL" else 0
+        worst = max(worst, cur)
+    be = 100 * SL / (SL + TP)
+    return (f"📈 REKAP {title} (XAUUSD M{TF})\n"
+            f"Trade: {n} | TP: {tp} | SL: {sl}\n"
+            f"Win rate: {100*tp/n:.1f}% (titik impas {be:.1f}%)\n".replace(".", ",") +
+            f"Pips: {ribu(pips)} | Profit factor: {pf}\n"
+            f"Rugi beruntun terpanjang: {worst}")
 
 def signal_text(bh, bl, update):
     head = "🔄 GESER ORDER" if update else "📊 ORDER BARU"
@@ -48,6 +76,7 @@ def signal_text(bh, bl, update):
 
 def step(c, st):
     """c: candle yang sudah selesai [(waktu_utc, o, h, l, c)], urut naik. Return daftar (jenis, teks)."""
+    st.setdefault("log", []); st.setdefault("recap_month", None)
     msgs, before = [], json.dumps(st, sort_keys=True)
     if st["since"] is None:
         new = []
@@ -78,6 +107,8 @@ def step(c, st):
             if st["mode"] == "long": hitsl, hittp = l <= st["sl"], h >= st["tp"]
             else: hitsl, hittp = h >= st["sl"], l <= st["tp"]
             if hitsl or hittp:
+                st["log"].append(dict(t=t.isoformat(), side=st["side"], res="SL" if hitsl else "TP",
+                                      pips=-int(SL*10) if hitsl else int(TP*10)))
                 if hitsl:
                     msgs.append(("SL", f"❌ SL kena ({st['side']}) ±{fmt(st['sl'])}, rugi ±{int(SL*10)} pips. "
                                  "Tunggu sinyal berikutnya." + (" (SL & TP di candle sama, cek riwayat broker)" if hittp else "")))
@@ -98,6 +129,14 @@ def step(c, st):
             else:
                 msgs.append(("SIGNAL", signal_text(bh, bl, st["mode"] == "pending") + f"\nHarga: {fmt(price)} ({wib(c[-1][0])} WIB)"))
                 st.update(mode="pending", sent_hi=bh, sent_lo=bl)
+    cur_m = (c[-1][0] + timedelta(hours=TZ_H)).strftime("%Y-%m")
+    if st["recap_month"] is None:
+        st["recap_month"] = cur_m
+    elif st["recap_month"] != cur_m:
+        msgs.append(("RECAP", recap_text(st["log"], st["recap_month"], st["recap_month"]) + "\n\n" +
+                     recap_text(st["log"], None, "total sejak bot jalan") +
+                     "\n(Estimasi bot dari candle, bukan akun broker. Catatan demo-mu yang jadi patokan.)"))
+        st["recap_month"] = cur_m
     if json.dumps(st, sort_keys=True) != before or st["since"] is None:
         st["since"] = c[-1][0].isoformat()
     return msgs
@@ -137,3 +176,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    
