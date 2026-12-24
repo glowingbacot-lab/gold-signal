@@ -1,14 +1,21 @@
 {
- "mode": "long",
- "since": "2026-12-24T00:15:00+00:00",
- "sent_hi": null,
+ "mode": "pending",
+ "since": "2026-12-24T01:00:00+00:00",
+ "sent_hi": 3629.50058,
  "sent_lo": null,
  "used_hi": 3626.33618,
  "used_lo": 3593.2447,
- "side": "BUY",
- "entry": 3626.33618,
- "sl": 3606.33618,
- "tp": 3676.33618,
- "log": [],
+ "side": null,
+ "entry": null,
+ "sl": null,
+ "tp": null,
+ "log": [
+  {
+   "t": "2026-12-24T01:00:00+00:00",
+   "side": "BUY",
+   "res": "SL",
+   "pips": -200
+  }
+ ],
  "recap_month": "2026-12"
 }
