@@ -1,6 +1,6 @@
 {
  "mode": "long",
- "since": "2026-12-31T02:45:00+00:00",
+ "since": "2026-12-31T16:00:00+00:00",
  "sent_hi": null,
  "sent_lo": null,
  "used_hi": 3546.00009,
@@ -35,5 +35,5 @@
    "pips": 500
   }
  ],
- "recap_month": "2026-12"
+ "recap_month": "2027-01"
 }
